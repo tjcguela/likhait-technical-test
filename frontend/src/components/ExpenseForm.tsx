@@ -3,10 +3,11 @@
  */
 
 import React from "react";
+import { useState, useEffect } from "react";
 import { ExpenseFormData } from "../types";
-import { EXPENSE_CATEGORIES } from "../constants/categories";
 import { TextField, SelectBox, Button } from "../vibes";
 import { useExpenseForm } from "../hooks/useExpenseForm";
+import { fetchCategories } from "../services/api";
 
 interface ExpenseFormProps {
   initialData?: Partial<ExpenseFormData>;
@@ -21,6 +22,28 @@ export function ExpenseForm({
   onCancel,
   submitLabel = "Add Expense",
 }: ExpenseFormProps) {
+  const [categoryOptions, setCategoryOptions] = useState<{ label: string; value: string }[] >([]);
+
+  useEffect(() => {
+      fetchCategories()
+      .then((cats) => {
+        const map: Record<string, string> = {};
+        const options = cats.map((cat) => {
+          map[cat.name] = cat.emoji;
+  
+          return {
+            label: `${cat.emoji} ${cat.name}`,
+            value: cat.name,
+          };
+        });
+        setCategoryOptions(options);
+      })
+      .catch((error) => {
+        console.error("Error fetching categories:", error);
+        setCategoryOptions([]);
+      });
+    }, []);
+
   const { formData, errors, isSubmitting, handleChange, handleSubmit } =
     useExpenseForm({
       initialData,
@@ -38,11 +61,6 @@ export function ExpenseForm({
     gap: "0.5rem",
     marginTop: "0.5rem",
   };
-
-  const categoryOptions = EXPENSE_CATEGORIES.map((category) => ({
-    value: category,
-    label: category,
-  }));
 
   return (
     <form onSubmit={handleSubmit} style={formStyle}>
