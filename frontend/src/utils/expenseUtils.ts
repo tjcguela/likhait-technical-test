@@ -50,3 +50,19 @@ export function groupExpensesByDay(expenses: Expense[]) {
 
   return grouped;
 }
+
+/**
+ * Sort expenses by date
+ */
+export function sortExpensesByDate (expenses : Expense[]) {
+  let sortedExpenses = new Array<Expense>;
+
+  expenses.sort((currentExpense:Expense, nextExpense:Expense)=>{
+    return Date.parse(currentExpense.date) - Date.parse(nextExpense.date);
+  })
+  // make it so that dates are in reverse-chronological order
+  expenses.reverse();
+
+  sortedExpenses = expenses;
+  return sortedExpenses;
+  }
