@@ -4,7 +4,7 @@
 
 import React, { useState } from "react";
 import { Expense, ExpenseFormData } from "../types";
-import { formatCurrency, formatDate } from "../utils/expenseUtils";
+import { formatCurrency, formatDate, sortExpensesByDate } from "../utils/expenseUtils";
 import { getCategoryEmoji } from "../constants/categoryEmojis";
 import { COLORS } from "../constants/colors";
 import { Button, Modal, Pagination } from "../vibes";
@@ -32,6 +32,7 @@ export function CalendarExpenseTable({
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const endIndex = startIndex + ITEMS_PER_PAGE;
   const currentExpenses = expenses.slice(startIndex, endIndex);
+  const currentExpensesSorted = sortExpensesByDate(currentExpenses);
 
   const handleEdit = (expense: Expense) => {
     setEditingExpense(expense);
@@ -130,7 +131,7 @@ export function CalendarExpenseTable({
           </tr>
         </thead>
         <tbody>
-          {currentExpenses.map((expense) => (
+          {currentExpensesSorted.map((expense) => (
             <tr key={expense.id}>
               <td style={tdStyle}>{formatDate(new Date(expense.date))}</td>
               <td style={tdStyle}>{expense.description}</td>
